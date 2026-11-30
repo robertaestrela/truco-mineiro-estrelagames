@@ -305,9 +305,10 @@ const FELT = {assalto: {stops: [[0, '#45197a'], [.5, '#b02f78'], [1, '#d8662b']]
 const ME = {nick: (EP.nick || 'betinh4').slice(0, 16), crew: CREW[EP.crew] ? EP.crew : 'nenhum', g: EP.g === 'ela' ? 'ela' : 'ele'};
 const notify = (type, data = {}) => { if (EMBED && window.parent !== window) window.parent.postMessage({source: 'sinuca', type, stake: ST.stake, ...data}, '*'); };
 
+// dentro do app (embed) a foto vem de ../assets/photo, a mesma do app · fora dele (ou se faltar) usa a cópia da sinuca
 function hex(crew, g, w, h, dot = true) {
   if (crew === 'nenhum') return `<span class="hexwrap empty" style="--w:${w}px;--h:${w}px"><span class="hex"><img src="${A}ui/avatar_empty.webp" alt=""></span></span>`;
-  return `<span class="hexwrap" style="--w:${w}px;--h:${h}px;--cc:${CREW[crew]}"><span class="hex"><img src="${A}photo/${crew}_${g}.webp" alt="" onerror="this.onerror=null;this.src='${A}ui/avatar_empty.webp'"></span>${dot ? '<i class="dot"></i>' : ''}</span>`;
+  return `<span class="hexwrap" style="--w:${w}px;--h:${h}px;--cc:${CREW[crew]}"><span class="hex"><img src="${EMBED ? '../assets/' : A}photo/${crew}_${g}.webp" alt="" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='${A}photo/${crew}_${g}.webp'}else{this.onerror=null;this.src='${A}ui/avatar_empty.webp'}"></span>${dot ? '<i class="dot"></i>' : ''}</span>`;
 }
 let toastT;
 function toast(msg, ms = 1800) { $('#toastTxt').textContent = msg; $('#toast').classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => $('#toast').classList.remove('show'), ms); }
