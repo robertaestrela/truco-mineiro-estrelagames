@@ -374,19 +374,24 @@ async function animatePlay(p, card, i) {
 /* ---------- ENERGIA DA CARTA (página Skins · 6 · Energia da carta) ---------- */
 // quem joga com skin de família: quando a carta bate na mesa, 1 s de energia na cor da família (clarão no formato da carta, onda e partículas do tema)
 // cada família é um SVG animado leve em js/energia/<família>.js, carregado só quando ela está na mesa (funciona também abrindo o zip direto do computador)
-const ENERGIA_FAM = ['bar', 'laje', 'live', 'portaria', 'feira', 'navalha', 'varzea', 'oficina', 'posto', 'fliper', 'grau', 'palpite', 'mestres', 'assalto', 'professor'];
+const ENERGIA_FAM = ['bar', 'laje', 'live', 'portaria', 'feira', 'navalha', 'varzea', 'oficina', 'posto', 'fliper', 'grau', 'palpite', 'mestres', 'assalto', 'professor', 'natal'];
+// Temporada de Natal (Pack Natal · 7 · Energia da carta · Natal): de 1/dez a 6/jan, as famílias do pacote de Natal tocam a energia de Natal no lugar da sua (?natal=1 liga e ?natal=0 desliga, para testar)
+const NATAL_FAM = ['bar', 'laje', 'live', 'navalha', 'assalto', 'reis', 'mestres'];
+const NATAL_ON = (() => { const q = new URLSearchParams(location.search).get('natal'); if (q != null) return q !== '0'; const d = new Date(); return d >= new Date(d.getFullYear(), 11, 1) || d < new Date(d.getFullYear(), 0, 7); })();
+const energiaKey = c => NATAL_ON && NATAL_FAM.includes(c) ? 'natal' : c;
 const ENERGIA_V = (((document.querySelector('script[src*="js/games.js"]') || {}).src || '').split('?')[1] || '');
 const energiaReq = {};
 function energiaLoad(crew) {
-  if (!ENERGIA_FAM.includes(crew)) return Promise.resolve(false);
-  return energiaReq[crew] = energiaReq[crew] || new Promise(res => { const s = document.createElement('script'); s.src = `js/energia/${crew}.js${ENERGIA_V ? '?' + ENERGIA_V : ''}`; s.onload = () => res(true); s.onerror = () => { delete energiaReq[crew]; res(false); }; document.head.appendChild(s); });
+  const k = energiaKey(crew);
+  if (!ENERGIA_FAM.includes(k)) return Promise.resolve(false);
+  return energiaReq[k] = energiaReq[k] || new Promise(res => { const s = document.createElement('script'); s.src = `js/energia/${k}.js${ENERGIA_V ? '?' + ENERGIA_V : ''}`; s.onload = () => res(true); s.onerror = () => { delete energiaReq[k]; res(false); }; document.head.appendChild(s); });
 }
 // já deixa carregada a energia das famílias que estão na mesa
 function energiaPrep(players) { for (const p of players || []) if (p) energiaLoad(p.crew); }
 async function cardEnergy(pl, el) {
-  if (!pl || !el || !ENERGIA_FAM.includes(pl.crew) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!pl || !el || !ENERGIA_FAM.includes(energiaKey(pl.crew)) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   if (!(await energiaLoad(pl.crew))) return;
-  const svg = (window.ENERGIA || {})[pl.crew], b = $('#board');
+  const svg = (window.ENERGIA || {})[energiaKey(pl.crew)], b = $('#board');
   if (!svg || !b || !document.body.contains(el)) return;
   // centro e tamanho da carta nas coordenadas da mesa (no desktop o celular inteiro é escalado); no SVG a carta tem 68 px de largura
   const card = el.querySelector('.card') || el, br = b.getBoundingClientRect(), k = br.width / b.offsetWidth || 1, r = card.getBoundingClientRect();
